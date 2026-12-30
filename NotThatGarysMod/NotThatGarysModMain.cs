@@ -125,6 +125,15 @@ namespace NotThatGarysMod
             {
                 ShockDamagePair
             };
+			string abilityName = "TechnicianBashStrike_AbilityDef";
+			BashAbilityDef technicianStrike = Repo.GetAllDefs<BashAbilityDef>().FirstOrDefault(a=>a.name.Equals(abilityName));
+			if(technicianStrike==null)
+			{
+				Logger.LogInfo($"Technician Strike Ability Not Found");
+			}else
+			{
+				technicianStrike.ActionPointCost = -1.0f;
+			}
 			/// ModGO will be destroyed after OnModDisabled.
 		}
 
