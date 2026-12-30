@@ -1,0 +1,7 @@
+C:\Users\Gary\Documents\NotThatGarysMod\NotThatGarysMod\obj\Debug\NotThatGarysMod.csproj.AssemblyReference.cache
+C:\Users\Gary\Documents\NotThatGarysMod\NotThatGarysMod\obj\Debug\NotThatGarysMod.csproj.CoreCompileInputs.cache
+C:\Users\Gary\Documents\NotThatGarysMod\Dist\meta.json
+C:\Users\Gary\Documents\NotThatGarysMod\Dist\NotThatGarysMod.dll
+C:\Users\Gary\Documents\NotThatGarysMod\Dist\NotThatGarysMod.pdb
+C:\Users\Gary\Documents\NotThatGarysMod\NotThatGarysMod\obj\Debug\NotThatGarysMod.dll
+C:\Users\Gary\Documents\NotThatGarysMod\NotThatGarysMod\obj\Debug\NotThatGarysMod.pdb

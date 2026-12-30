@@ -5,12 +5,10 @@ using System.Linq;
 using UnityEngine;
 using Base.Core;
 using Base.Defs;
-using Base.Levels;
-using PhoenixPoint.Common.Game;
-using PhoenixPoint.Modding;
 using PhoenixPoint.Tactical.Entities.Weapons;
-using System.Linq;
-using UnityEngine;
+using PhoenixPoint.Tactical.Entities.Abilities;
+using System.Collections.Generic;
+using PhoenixPoint.Tactical.Entities.DamageKeywords;
 
 namespace NotThatGarysMod
 {
@@ -36,7 +34,7 @@ namespace NotThatGarysMod
 			/// All mod dependencies are accessible and always loaded.
 			int c = Dependencies.Count();
 			/// Mods have their own logger. Message through this logger will appear in game console and Unity log file.
-			Logger.LogInfo($"Say anything crab people-related.");
+			Logger.LogInfo($"Mod Running.");
 			/// Metadata is whatever is written in meta.json
 			string v = MetaData.Version.ToString();
 			/// Game creates Harmony object for each mod. Accessible if needed.
@@ -49,12 +47,62 @@ namespace NotThatGarysMod
 			PhoenixGame game = GetGame();
 
 			/// Apply any general game modifications.
-
 			DefRepository Repo = GameUtl.GameComponent<DefRepository>();
-			WeaponDef MechArms = Repo.GetAllDefs<WeaponDef>().FirstOrDefault(a=>a.name.Equals("NJ_Technician_MechArms_WeaponDef"));
-			MechArms.DamagePayload.DamageKeywords.FirstOrDefault(k=>k.name.Contains("Shock")) = 0;
-			DamageDef ShockDamage = Repo.GetAllDefs<DamageDef>().FirstOrDefault(k=>k.name.Contains("Shock"));
-			DamageDef ParalyzeDamage = Repo.GetAllDefs<DamageDef>().FirstOrDefault(k=>k.name.Contains("Paralyze"));
+			string abilityName = "TechnicianBashStrike_AbilityDef";
+			BashAbilityDef technicianStrike = Repo.GetAllDefs<BashAbilityDef>().FirstOrDefault(a=>a.name.Equals(abilityName));
+			if(technicianStrike==null)
+			{
+				Logger.LogInfo($"Technician Strike Ability Not Found");
+			}else
+			{
+				technicianStrike.ActionPointCost = 0.5f;
+			}
+
+			string weaponName = "NJ_Technician_MechArms_WeaponDef";
+			WeaponDef MechArms = Repo.GetAllDefs<WeaponDef>().FirstOrDefault(a=>a.name.Equals(weaponName));
+			if (MechArms == null)
+			{
+				Logger.LogInfo($"Could Not Find WeaponDef named {weaponName}");
+			}else
+			{
+				Logger.LogInfo($"{MechArms}");
+				LogDamagePayload(MechArms);
+				MechArms.DamagePayload.DamageKeywords.Clear();				
+				DamageKeywordDef ParalysisDamageDef = Repo.GetAllDefs<DamageKeywordDef>().FirstOrDefault(k=>k.name.Equals("Paralysing_DamageKeywordDataDef"));
+				DamageKeywordPair ParalysisDamagePair = new DamageKeywordPair
+				{
+					DamageKeywordDef = ParalysisDamageDef,
+					Value = 180
+				};
+				MechArms.DamagePayload.DamageKeywords.Add(ParalysisDamagePair);
+				DamageKeywordDef PierceDamageDef = Repo.GetAllDefs<DamageKeywordDef>().FirstOrDefault(k=>k.name.Equals("Piercing_DamageKeywordDataDef"));
+				DamageKeywordPair PierceDamagePair = new DamageKeywordPair
+				{
+					DamageKeywordDef = PierceDamageDef,
+					Value = 60
+				};
+				MechArms.DamagePayload.DamageKeywords.Add(PierceDamagePair);
+				DamageKeywordDef DamageDamageDef = Repo.GetAllDefs<DamageKeywordDef>().FirstOrDefault(k=>k.name.Equals("Damage_DamageKeywordDataDef"));
+				DamageKeywordPair DamageDamagePair = new DamageKeywordPair
+				{
+					DamageKeywordDef = DamageDamageDef,
+					Value = 1
+				};
+				MechArms.DamagePayload.DamageKeywords.Add(DamageDamagePair);
+				LogDamagePayload(MechArms);
+			}
+		}
+
+		public void LogDamagePayload(WeaponDef weapon)
+		{
+			
+			Logger.LogInfo($"{weapon.DamagePayload}");
+			Logger.LogInfo($"{weapon.DamagePayload.DamageKeywords}");
+			foreach(DamageKeywordPair pair in weapon.DamagePayload.DamageKeywords)
+			{
+				Logger.LogInfo($"{pair}");
+				Logger.LogInfo($"{pair.GetType()}");
+			}
 		}
 
 		/// <summary>
@@ -63,6 +111,20 @@ namespace NotThatGarysMod
 		/// </summary>
 		public override void OnModDisabled() {
 			/// Undo any game modifications if possible. Else "CanSafelyDisable" must be set to false.
+			DefRepository Repo = GameUtl.GameComponent<DefRepository>();
+			string name = "NJ_Technician_MechArms_WeaponDef";
+			WeaponDef MechArms = Repo.GetAllDefs<WeaponDef>().FirstOrDefault(a=>a.name.Equals(name));
+			MechArms.APToUsePerc = 0;
+			DamageKeywordDef ShockDamageDef = Repo.GetAllDefs<DamageKeywordDef>().FirstOrDefault(k=>k.name.Equals("Shock_DamageKeywordDataDef"));
+            DamageKeywordPair ShockDamagePair = new DamageKeywordPair
+            {
+                DamageKeywordDef = ShockDamageDef,
+                Value = 180
+            };
+			MechArms.DamagePayload.DamageKeywords = new List<DamageKeywordPair>
+            {
+                ShockDamagePair
+            };
 			/// ModGO will be destroyed after OnModDisabled.
 		}
 
@@ -72,7 +134,6 @@ namespace NotThatGarysMod
 		public override void OnConfigChanged() {
 			/// Config is accessible at any time.
 		}
-
 
 		/// <summary>
 		/// In Phoenix Point there can be only one active level at a time. 
