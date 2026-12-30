@@ -54,6 +54,21 @@ namespace WeaponsModifications
 			LogDamagePayload(MechArms);
 			
 		}
+		public void ResetTechincianArms(DefRepository Repo)
+		{
+			string abilityName = "TechnicianBashStrike_AbilityDef";
+			Repo ??= GameUtl.GameComponent<DefRepository>(); 
+			technicianStrike = GetDef(abilityName, Repo);
+			technicianStrike.ActionPointCost = -1.0f;
+			
+			string weaponName = "NJ_Technician_MechArms_WeaponDef";
+			WeaponDef MechArms = GetDef(weaponName, Repo);
+			MechArms.DamagePayload.DamageKeywords = new List<DamageKeywordPair>
+			{
+				DamageKeyword =	GetDef("Shock_DamageKeywordDataDef"),
+				Value = 180
+			};
+		}
 		private object GetDef(string name, DefRepository Repo)
 		{
 			BaseDef Definition = Repo.GetAllDefs<BaseDef>().FirstOrDefault(k=>k.name.Equals(name));
